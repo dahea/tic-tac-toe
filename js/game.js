@@ -48,13 +48,16 @@ const fn = {
             return (leftRightDiagonalExists || rightLeftDiagonalExists) ? true : false
         };
 
-        function checkForWinner(activePlayer) {
+        function checkFullBoard() {
+            const occupiedSpots = gameBoardStatus.filter(item => item.player === null)
+            return occupiedSpots.length === 0 ? true : false
+        };
 
+        function checkForWinner(activePlayer) {
             const playerSpots = gameBoardStatus.filter(cell => cell.player === activePlayer.sign)
             if (playerSpots.length >= 3) {
                 return (checkRows(playerSpots) || checkColumns(playerSpots) || checkDiagonals(playerSpots)) ? true : false
             }
-
             return false;
         };
 
@@ -66,25 +69,44 @@ const fn = {
             }
         }
 
-        function endGame() {
-            console.log('shut it down, the game is over')
+        function updateStatusMessage(message) {
+            document.getElementById('status').innerHTML = message;
+        }
+
+        function endGame(winningPlayer) {
+            if (winningPlayer) {
+                updateStatusMessage(`${winningPlayer.sign.toUpperCase()} wins the game!`);
+                gameBoard.classList.add(`${winningPlayer.sign}-winner`, 'complete');
+                document.getElementById('controls').classList.add('complete');
+            } else {
+                updateStatusMessage("Cat's game! No winner.");
+                gameBoard.classList.add('complete');
+                document.getElementById('controls').classList.add('complete');
+            }
         }
 
         Array.from(gameCells).forEach((cell, index) => {
             cell.addEventListener('click', function handleClick(event) {
                 if (checkGameBoardCellAvailability(index)) {
                     updateGameBoardStatus(index, activePlayer);
-                    cell.classList.add(`${activePlayer.sign}-cell`)
+                    cell.classList.add(`${activePlayer.sign}-cell`);
+                    updateStatusMessage('');
+
+                    if (checkForWinner(activePlayer) || checkFullBoard() === true) {
+                        if (checkFullBoard() === true) {
+                            endGame();
+                        } else {
+                            endGame(activePlayer);
+                        }
+                    } else {
+                        switchPlayer(activePlayer)
+                    }
+
                 } else {
-                    console.log('please pick an empty square')
+                    updateStatusMessage('Please pick an empty square')
                 }
 
-                if (checkForWinner(activePlayer)) {
-                    console.log('yay winner', activePlayer.sign)
-                    endGame();
-                } else {
-                    switchPlayer(activePlayer)
-                }
+
             });
         })
     },
